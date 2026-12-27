@@ -64,7 +64,7 @@ Collisions1 <= Col_latch_Q(2 downto 1);
 	
 -- 74LS279 quad SR latch at H6, all inputs are active low
 -- Made synchronous here
-H6: process(clk12, S1_n, S2_n, R_n, Col_latch_Q)
+H6: process(clk12, S1_n, S2_n, R_n, Col_latch_Q, ce6)
 begin
 	if rising_edge(clk12) and ce6 = '1' then
 -- Units 1 and 3 each have an extra Set element, only half of IC is used in Sprint 1

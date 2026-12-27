@@ -327,7 +327,7 @@ Vram_addr <= (V128 or H256_n) & (V64 or H256_n) & (V32 or H256_n) & (V16 and H25
 ram_we <= (not Write_n) and (not Display_n) and Phi2;
 	
 -- Rising edge of phi2 clock latches inverted output of VRAM data bus 	
-F5: process(clk12)
+F5: process(clk12, ce_phi2)
 begin
 	if rising_edge(clk12) and ce_phi2 = '1' then
 		display <= not Vram_dout;
@@ -453,7 +453,7 @@ SteerRst1_n <= E8_out(4);
 NoiseReset_n <= E8_out(6);
 
 -- H8 9334 
-H8_dec: process(clk12, Adr)
+H8_dec: process(clk12, Adr, ce6)
 begin
 if rising_edge(clk12) and ce6 = '1' then
 	if (H8_en = '0') then

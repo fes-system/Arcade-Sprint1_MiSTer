@@ -49,6 +49,8 @@ signal Screech_state	: std_logic;
 signal Screech_snd1	: std_logic;
 signal Screech1		: std_logic_vector(3 downto 0);
 
+signal Crash_hold : std_logic_vector(3 downto 0);
+signal Motor1_speed_hold : std_logic_vector(3 downto 0);
 signal Crash			: std_logic_vector(3 downto 0);
 signal Bang				: std_logic_vector(3 downto 0);
 
@@ -74,7 +76,7 @@ begin
 reset <= not reset_n;
 
 -- Generate the 3kHz clock enable used by the filter
-Enable: process(clk12)
+Enable: process(clk12, ce6)
 begin
 	if rising_edge(clk12) and ce6 = '1' then
 		ena_count <= ena_count + "1";
@@ -87,7 +89,7 @@ end process;
 
 
 -- LFSR that generates pseudo-random noise
-Noise_gen: process(NoiseReset_n, clk12)
+Noise_gen: process(NoiseReset_n, clk12, ce_v2)
 begin
 	if (noisereset_n = '0') then
 		noise_shift <= (others => '0');
@@ -126,21 +128,26 @@ begin
 end process;
 		
 	
-Crash_sound: process(crash_n, display, noise, crash)		
+-- FES: P7 selects a nibble while H4 is low. Display changes on the
+-- later PHI2 rise. Pass the selected value straight to the filters
+-- and retain the last selected sample on the 12 MHz clock.
+sound_data: process(clk12)
 begin
-	if crash_n = '0' then
-		crash <= display(3 downto 0);
-	end if;
-	if noise = '1' then
-		bang_prefilter <= crash;
-	else
-		bang_prefilter <= "0000";
-	end if;
+    if rising_edge(clk12) then
+        if Crash_n = '0' then
+            Crash_hold <= Display(3 downto 0);
+        end if;
+        if Motor1_n = '0' then
+            Motor1_speed_hold <= Display(3 downto 0);
+        end if;
+    end if;
 end process;
-
+Crash <= Display(3 downto 0) when Crash_n = '0' else Crash_hold;
+Motor1_speed <= Display(3 downto 0) when Motor1_n = '0' else Motor1_speed_hold;
+bang_prefilter <= Crash when Noise = '1' else "0000";
 
 ---- Very simple low pass filter, borrowed from MikeJ's Asteroids code
-Crash_filter: process(clk12)
+Crash_filter: process(clk12, ce6)
 begin
 	if rising_edge(clk12) and ce6 = '1' then
 		if (ena_3k = '1') then
@@ -154,13 +161,6 @@ begin
 	end if;
 end process;	
 
-
-Motor1_latch: process(Motor1_n, Display)
-begin
-	if Motor1_n = '0' then
-		Motor1_speed <= Display(3 downto 0);
-	end if;
-end process;
 
 Motor1: entity work.EngineSound 
 generic map( 
