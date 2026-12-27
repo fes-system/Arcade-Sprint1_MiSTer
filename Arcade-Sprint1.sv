@@ -28,7 +28,7 @@ wire [127:0] status;
 wire        ioctl_download;
 wire videowht,videoblk,compositesync,lamp;
 wire [6:0] audio;
-wire clk_48,clk_12,CLK_VIDEO_2;
+wire clk_48,clk_12,pixel_ce;
 wire clk_sys,locked;
 wire hblank, vblank;
 wire hs, vs;
@@ -161,7 +161,8 @@ wire [1:0] steer;
 
 joy2quad steer1
 (
-	.CLK(CLK_VIDEO_2),
+	// FES: advance the steering encoder on the original pixel phase.
+	.CLK(clk_12), .ce(pixel_ce),
 	.clkdiv('d22500),
 	
 	.right(m_right),
@@ -222,7 +223,7 @@ sprint1 sprint1(
 	.hblank_O(hblank),
 	.vblank_O(vblank),
 	.clk_12(clk_12),
-	.clk_6_O(CLK_VIDEO_2),
+	.pixel_ce(pixel_ce),
 	.SW1_I(SW1)
 	);
 			

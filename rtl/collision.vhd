@@ -34,7 +34,9 @@ use IEEE.STD_LOGIC_UNSIGNED.all;
 
 entity collision_detect is 
 port(		
-			Clk6					: in  std_logic;
+
+			-- FES: update pixel state on the 12 MHz clock.
+			clk12, ce6 : in std_logic;
 			Car1					: in  std_logic;
 			Car1_n				: in  std_logic;
 			Car2					: in	std_logic;
@@ -62,9 +64,9 @@ Collisions1 <= Col_latch_Q(2 downto 1);
 	
 -- 74LS279 quad SR latch at H6, all inputs are active low
 -- Made synchronous here
-H6: process(Clk6, S1_n, S2_n, R_n, Col_latch_Q)
+H6: process(clk12, S1_n, S2_n, R_n, Col_latch_Q)
 begin
-	if rising_edge(Clk6) then
+	if rising_edge(clk12) and ce6 = '1' then
 -- Units 1 and 3 each have an extra Set element, only half of IC is used in Sprint 1
 -- Ordered from top to bottom as drawn in the schematic
 		if R_n(1) = '0' then

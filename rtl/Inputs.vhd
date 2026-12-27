@@ -19,7 +19,7 @@ use IEEE.STD_LOGIC_ARITH.all;
 
 entity control_inputs is 
 port(		
-			Clk6				: in  std_logic; 
+			clk12 : in  std_logic;
 			SW1				: in  std_logic_vector(7 downto 0); -- DIP switches
 			Coin1_n			: in  std_logic; -- Coin switches
 			Coin2_n			: in 	std_logic;
@@ -52,6 +52,7 @@ signal J9_out				: std_logic_vector(7 downto 0);
 signal E8_out				: std_logic_vector(9 downto 0);
 
 signal Steering1B_Q_n		        : std_logic;
+signal prev_b1 : std_logic := '0';
 signal Steering1A_Q		        : std_logic;
 
 
@@ -86,17 +87,21 @@ begin
 	end if;
 end process;
 
--- Steering
-M9: process(Steering1A_n, Steering1B_n, SteerRst1_n)
+-- FES: joy2quad updates on the rising master edge. Sample the A/B pair
+-- on the falling edge so a step is visible before the next CPU enable.
+prev_b1 <= Steering1B_n when falling_edge(clk12);
+steer1: process(clk12, SteerRst1_n)
 begin
-	if SteerRst1_n = '0' then -- Asynchronous clear
-		Steering1B_Q_n <= '1';
-	elsif rising_edge(Steering1B_n) then -- Steering encoders are active low but inverted on board
-		Steering1A_Q <= Steering1A_n;
-		Steering1B_Q_n <= '0';
-	end if;
-end process;		
-		
+    if SteerRst1_n = '0' then
+        Steering1B_Q_n <= '1';
+    elsif falling_edge(clk12) then
+        if prev_b1 = '0' and Steering1B_n = '1' then
+            Steering1A_Q <= Steering1A_n;
+            Steering1B_Q_n <= '0';
+        end if;
+    end if;
+end process;
+
 -- The way the dip switches are wired in the real hardware requires OR logic 
 -- to achieve the same result while using standard active-low switch inputs.
 -- Switches are split into two banks, each bank fed from half of selector J9.
