@@ -55,7 +55,7 @@ port(
 			hblank_O: out std_logic;
 			vblank_O: out std_logic;
 			clk_12: in std_logic;
-			clk_6_O: out std_logic;
+			pixel_ce: out std_logic;
 			SW1_I	: in std_logic_vector(7 downto 0);
 			
 			-- signals that carry the ROM data from the MiSTer disk
@@ -70,8 +70,8 @@ end sprint1;
 architecture rtl of sprint1 is
 
 --signal clk_12			: std_logic;
-signal clk_6			: std_logic;
-signal phi1 			: std_logic;
+-- FES: the original clock levels drive enables on clk_12.
+signal ce6, ce_h4, ce_v2, ce_phi2 : std_logic;
 signal phi2				: std_logic;
 
 signal Hcount		   : std_logic_vector(8 downto 0) := (others => '0');
@@ -220,7 +220,7 @@ rom_32_cs <= '1' when dn_addr(13 downto 8) =  "101001"   else '0';
 Vid_sync: entity work.synchronizer
 port map(
 		clk_12 => clk_12,
-		clk_6 => clk_6,
+		ce6 => ce6, ce_h4 => ce_h4, ce_v2 => ce_v2,
 		hcount => hcount,
 		vcount => vcount,
 		hsync => hsync,
@@ -242,7 +242,7 @@ port map(
 -- 6396-01.p4 -- LSB
 Background: entity work.playfield
 port map( 
-		clk6 => clk_6,
+		ce6 => ce6,
 		clk12=>clk_12,
 		display => display,
 		HCount => HCount,
@@ -271,9 +271,9 @@ port map(
 		
 Cars: entity work.motion
 port map(
-		CLK6 => clk_6,
+		ce6 => ce6,
 		CLK12 => clk_12,
-		PHI2 => phi2,
+		PHI2 => phi2, ce_phi2 => ce_phi2,
 		DISPLAY => Display,
 		H256_s => H256_s,
 		VCount => VCount,
@@ -297,7 +297,7 @@ port map(
 		
 PF_Comparator: entity work.collision_detect
 port map(
-		Clk6 => Clk_6,
+		clk12 => clk_12, ce6 => ce6,
 		Car1 => Car1,
 		Car1_n => Car1_n,
 		Car2 => Car2,
@@ -313,7 +313,7 @@ port map(
 CPU: entity work.cpu_mem
 port map(
 		Clk12 => clk_12,
-		Clk6 => clk_6,
+		ce6 => ce6,
 		Reset_n => reset_n,
 		VCount => VCount,
 		HCount => HCount,
@@ -329,7 +329,7 @@ port map(
 		CollRst2_n => CollRst2_n,
 		SteerRst1_n => SteerRst1_n,
 		Lamp1 => StartLamp_O,
-		Phi1_o => Phi1,
+		ce_phi2 => ce_phi2,
 		Phi2_o => Phi2,
 		Display => Display,
 		IO_Adr => Adr,
@@ -351,7 +351,7 @@ port map(
 
 Input: entity work.Control_Inputs
 port map(
-		clk6 => clk_6,
+		clk12 => clk_12,
 		SW1 => SW1_I, -- DIP switches
 		Coin1_n => Coin1_I,
 		Coin2_n => Coin2_I,
@@ -372,7 +372,7 @@ port map(
 Sound: entity work.audio
 port map( 
 		Clk_50 => Clk_50_I,
-		Clk_6 => Clk_6,
+		clk12 => clk_12, ce6 => ce6, ce_h4 => ce_h4, ce_v2 => ce_v2,
 		Reset_n => Reset_n,
 		Motor1_n => Motor1_n,
 		Skid1 => Skid1,
@@ -380,8 +380,6 @@ port map(
 		NoiseReset_n => NoiseRst_n,
 		Attract => Attract,
 		Display => Display,
-		HCount => HCount,
-		VCount => VCount,
 		Audio1 => Audio1_O
 		);
 
@@ -420,6 +418,6 @@ hs_O<= hsync;
 hblank_O <= HBlank;
 vblank_O <= VBlank;
 vs_O <=vsync;
-clk_6_O<=clk_6;
+pixel_ce <= ce6;
 		
 end rtl;
