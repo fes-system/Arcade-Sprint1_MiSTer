@@ -1,3 +1,18 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the arcade game Sprint 1 as `mister.sprint1`, from [MiSTer-devel/Arcade-Sprint1_MiSTer](https://github.com/MiSTer-devel/Arcade-Sprint1_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- All game logic runs on one 12 MHz clock with enables, in place of upstream's divided clocks.
+- The steering encoder keeps its position between clock edges.
+- The Cyclone V memories are replaced by block RAM that the DE25 has.
+- High scores are not saved. The game ROMs are not in this repository: you supply your own MAME set.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
+
 # Sprint1
 
 FPGA implementation by james10952001 of [Sprint One](https://github.com/james10952001/Sprint1 "Sprint One") arcade game released by Kee Games in 1978
